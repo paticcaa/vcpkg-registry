@@ -1,0 +1,8 @@
+{
+  "name": "uuid-v4",
+  "version": "1.0.1",
+  "description": "AVX2 UUIDv4 headers used by Pain",
+  "homepage": "https://github.com/ivanallen/uuid_v4",
+  "license": "MIT",
+  "supports": "x64"
+}

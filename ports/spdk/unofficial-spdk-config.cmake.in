@@ -1,0 +1,34 @@
+if(TARGET unofficial::spdk::nvme)
+    return()
+endif()
+
+include(CMakeFindDependencyMacro)
+find_dependency(OpenSSL)
+find_dependency(Threads)
+find_dependency(unofficial-libuuid CONFIG)
+find_dependency(unofficial-numa CONFIG)
+find_dependency(LibArchive)
+
+# SPDK and DPDK register their drivers and transports in static constructors.
+function(_spdk_component name prefix)
+    get_filename_component(root "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../.." ABSOLUTE)
+    set(archives ${ARGN})
+    list(TRANSFORM archives PREPEND "${root}/lib/lib${prefix}_")
+    list(TRANSFORM archives APPEND ".a")
+    add_library(unofficial::spdk::${name} INTERFACE IMPORTED)
+    target_include_directories(unofficial::spdk::${name} INTERFACE "${root}/include")
+    target_link_libraries(unofficial::spdk::${name} INTERFACE "$<LINK_LIBRARY:WHOLE_ARCHIVE,${archives}>")
+endfunction()
+
+# DPDK 26.7's static libdpdk.pc emits -llibrte_*.a. Use the subset needed
+# by SPDK's lib/env_dpdk/env.mk without pulling in unrelated device drivers.
+_spdk_component(dpdk rte eal kvargs log telemetry argparse mempool_ring mempool ring bus_pci pci)
+target_link_libraries(unofficial::spdk::dpdk INTERFACE
+    LibArchive::LibArchive unofficial::numa::numa Threads::Threads ${CMAKE_DL_LIBS} rt m atomic)
+
+_spdk_component(nvme spdk @nvme_libraries@)
+target_link_libraries(unofficial::spdk::nvme INTERFACE
+    unofficial::spdk::dpdk OpenSSL::SSL unofficial::UUID::uuid)
+
+_spdk_component(nvmf spdk @nvmf_libraries@)
+target_link_libraries(unofficial::spdk::nvmf INTERFACE unofficial::spdk::nvme)

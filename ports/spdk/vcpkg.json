@@ -1,0 +1,22 @@
+{
+  "name": "spdk",
+  "version": "26.9",
+  "description": "SPDK NVMe, VMD and NVMe-oF over TCP with a DPDK environment",
+  "homepage": "https://spdk.io/",
+  "license": "BSD-3-Clause AND BSD-2-Clause",
+  "supports": "linux & x64 & static & native",
+  "dependencies": [
+    "dpdk",
+    "libaio",
+    "libuuid",
+    "openssl",
+    {
+      "name": "vcpkg-cmake-get-vars",
+      "host": true
+    },
+    {
+      "name": "vcpkg-get-python-packages",
+      "host": true
+    }
+  ]
+}
